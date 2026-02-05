@@ -3,8 +3,11 @@ import axios from 'axios';
 import { Send, FileUp, FileText, X, Menu, AlertCircle } from 'lucide-react';
 import './App.css';
 
+// Get API URL from environment variable
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
+
 const App = () => {
-  
+
   const [file, setFile] = useState(null);
   const [pdfId, setPdfId] = useState('');
   const [question, setQuestion] = useState('');
@@ -22,7 +25,7 @@ const App = () => {
   useEffect(() => {
     const loadSavedData = async () => {
       try {
-        const response = await axios.get('http://127.0.0.1:8000/get_uploaded_pdfs/');
+        const response = await axios.get(`${API_URL}/get_uploaded_pdfs/`);
         setUploadedPdfs(response.data.pdfs);
 
         const savedPdfId = localStorage.getItem('pdfId');
@@ -44,7 +47,7 @@ const App = () => {
   const loadConversation = async (selectedPdfId) => {
     try {
       setIsLoading(true);
-      const response = await axios.get(`http://127.0.0.1:8000/get_conversation/?pdf_id=${selectedPdfId}`);
+      const response = await axios.get(`${API_URL}/get_conversation/?pdf_id=${selectedPdfId}`);
       setConversation(response.data.conversation || []);
       setError(null);
     } catch (error) {
@@ -94,7 +97,7 @@ const App = () => {
 
     try {
       setIsLoading(true);
-      const response = await axios.post('http://127.0.0.1:8000/upload_pdf/', formData);
+      const response = await axios.post(`${API_URL}/upload_pdf/`, formData);
       const newPdfId = response.data.pdf_id;
 
       setPdfId(newPdfId);
@@ -139,7 +142,7 @@ const App = () => {
         }
       ]);
 
-      const response = await axios.post('http://127.0.0.1:8000/ask_question/', {
+      const response = await axios.post(`${API_URL}/ask_question/`, {
         question: newQuestion,
         pdf_id: pdfId,
       });
@@ -170,14 +173,14 @@ const App = () => {
       <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
           <h2 className="sidebar-title">Documents</h2>
-          <button 
+          <button
             className="close-sidebar"
             onClick={() => setIsSidebarOpen(false)}
           >
             <X size={25} />
           </button>
         </div>
-        
+
         <div className="pdf-list">
           {uploadedPdfs.map((pdf) => (
             <div
@@ -210,7 +213,7 @@ const App = () => {
             <Menu size={24} />
           </button>
           <img src="logo_new.png" alt="Logo" className="logo" />
-          <div 
+          <div
             className={`drop-zone ${isDragging ? 'drag-over' : ''}`}
             ref={dropZoneRef}
             onDragOver={handleDragOver}
@@ -250,7 +253,7 @@ const App = () => {
               <span>{error}</span>
             </div>
           )}
-          
+
           {conversation.map((entry, index) => (
             <div key={index} className="message">
               <div className="question">{entry.question}</div>
