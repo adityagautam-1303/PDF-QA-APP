@@ -139,7 +139,7 @@ const App = () => {
         }
       ]);
 
-      const response = await axios.post('http://127.0.0.1:8000/ask_question', {
+      const response = await axios.post('http://127.0.0.1:8000/ask_question/', {
         question: newQuestion,
         pdf_id: pdfId,
       });

@@ -1,143 +1,191 @@
 from fastapi import APIRouter, File, UploadFile, HTTPException
 from pydantic import BaseModel
 from PyPDF2 import PdfReader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.vectorstores import FAISS
-from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
-from langchain.chains import load_chain
-from langchain.prompts import PromptTemplate
 from dotenv import load_dotenv
 import os
-from .database import insert_document, get_db_connection  # Importing database connection function
-from langchain.chains.question_answering import load_qa_chain
+import google.generativeai as genai
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores import FAISS
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+from .database import insert_document, get_db_connection, insert_conversation, fetch_conversations
+
+# Load environment variables
 load_dotenv()
 router = APIRouter()
 
-# Load environment variables
+# Verify API key and configure genai
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 if not GOOGLE_API_KEY:
-    raise HTTPException(status_code=500, detail="Google API key not found.")
+    raise ValueError("GOOGLE_API_KEY not found in environment variables")
 
-# Data structures for storing vector stores and conversation history
+# Configure the Google Generative AI SDK directly
+genai.configure(api_key=GOOGLE_API_KEY)
+
+# In-memory storage for vector stores
 vector_stores = {}
-text_chunks = {}
-conversations = {}  # Store conversations for each pdf_id
 
 class QuestionRequest(BaseModel):
     question: str
     pdf_id: str
 
+
 def get_text_chunks(text):
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=10000, chunk_overlap=1000)
+    """Split text into chunks for processing"""
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=10000, 
+        chunk_overlap=1000
+    )
     chunks = text_splitter.split_text(text)
     return chunks
 
+
 @router.post("/upload_pdf/")
 async def upload_pdf(file: UploadFile = File(...)):
-    text = ""
-    pdf_reader = PdfReader(file.file)
-    for page in pdf_reader.pages:
-        text += page.extract_text()
+    """Upload and process a PDF file"""
+    try:
+        # Extract text from PDF
+        text = ""
+        pdf_reader = PdfReader(file.file)
+        for page in pdf_reader.pages:
+            text += page.extract_text()
+        
+        if not text.strip():
+            raise HTTPException(status_code=400, detail="No text could be extracted from the PDF")
+        
+        # Insert document into database
+        pdf_id = insert_document(file.filename)
+        
+        # Split text into chunks
+        chunks = get_text_chunks(text)
+        
+        # Create embeddings
+        embeddings = GoogleGenerativeAIEmbeddings(
+            model="models/text-embedding-004",
+            google_api_key=GOOGLE_API_KEY
+        )
+        
+        # Create vector store
+        vector_store = FAISS.from_texts(chunks, embedding=embeddings)
+        vector_stores[pdf_id] = vector_store
+        
+        return {
+            "message": "PDF uploaded and processed successfully",
+            "pdf_id": pdf_id,
+            "chunks_created": len(chunks)
+        }
     
-    # Insert document metadata into the database
-    pdf_id = insert_document(file.filename)
-    
-    chunks = get_text_chunks(text)
-    text_chunks[pdf_id] = chunks
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing PDF: {str(e)}")
 
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
-    vector_store = FAISS.from_texts(chunks, embedding=embeddings)
-    vector_stores[pdf_id] = vector_store
-
-    # Initialize an empty conversation history for this PDF
-    conversations[pdf_id] = []
-
-    return {
-        "message": "File uploaded and text processed into chunks and embeddings",
-        "pdf_id": pdf_id
-    }
-
-def get_conversational_chain():
-    prompt_template = """
-    Answer the question as detailed as possible from the provided context. If the answer is not available in the context, respond with "answer is not available in the context."
-    Context:\n {context}?\n
-    Question:\n{question}\n
-    Answer:
-    """
-    model = ChatGoogleGenerativeAI(model="gemini-pro", temperature=0.3)
-    prompt = PromptTemplate(template=prompt_template, input_variables=["context", "question"])
-
-    chain = load_qa_chain(model, chain_type="stuff", prompt=prompt)
-    return chain
-
-from .database import insert_document, get_db_connection  # Add get_db_connection for database access
 
 @router.post("/ask_question/")
 async def ask_question(request: QuestionRequest):
-    question = request.question
-    pdf_id = request.pdf_id
+    """Ask a question about an uploaded PDF"""
+    try:
+        print(f"[DEBUG] Received question request")
+        question = request.question
+        pdf_id = request.pdf_id
+        print(f"[DEBUG] Question: {question}")
+        print(f"[DEBUG] PDF ID: {pdf_id}")
+        
+        # Check if PDF exists
+        if pdf_id not in vector_stores:
+            print(f"[ERROR] PDF not found: {pdf_id}")
+            print(f"[DEBUG] Available PDFs: {list(vector_stores.keys())}")
+            raise HTTPException(status_code=404, detail="PDF not found. Please upload the PDF first.")
+        
+        print(f"[DEBUG] PDF found, retrieving vector store")
+        # Get vector store
+        vector_store = vector_stores[pdf_id]
+        
+        print(f"[DEBUG] Searching for similar documents")
+        # Retrieve relevant documents
+        docs = vector_store.similarity_search(question, k=3)
+        
+        if not docs:
+            print(f"[DEBUG] No documents found")
+            return {"answer": "No relevant context found for this question."}
+        
+        print(f"[DEBUG] Found {len(docs)} documents")
+        # Format context from retrieved documents
+        context = "\n\n".join([doc.page_content for doc in docs])
+        
+        # Create prompt
+        prompt = f"""Answer the question as detailed as possible from the provided context. 
+If the answer is not available in the context, say "The answer is not available in the provided context."
 
-    if pdf_id not in vector_stores:
-        raise HTTPException(status_code=404, detail="PDF not found or not processed.")
+Context:
+{context}
 
-    vector_store = vector_stores[pdf_id]
-    docs = vector_store.similarity_search(question)
+Question: 
+{question}
 
-    if not docs:
-        return {"answer": "No relevant context found for this question."}
+Answer:"""
+        
+        print(f"[DEBUG] Calling Gemini API")
+        
+        # Use the available Gemini 2.5 Flash model
+        model_name = 'models/gemini-2.5-flash'
+        print(f"[DEBUG] Using model: {model_name}")
+        
+        model = genai.GenerativeModel(model_name)
+        response = model.generate_content(prompt)
+        answer = response.text
+        print(f"[DEBUG] Success! Got response from Gemini")
+        print(f"[DEBUG] Got response from Gemini")
+        
+        print(f"[DEBUG] Saving to database")
+        # Save conversation to database
+        insert_conversation(pdf_id, question, answer)
+        
+        print(f"[DEBUG] Returning answer")
+        return {
+            "answer": answer,
+            "pdf_id": pdf_id
+        }
+    
+    except HTTPException as he:
+        print(f"[ERROR] HTTPException: {he.detail}")
+        raise
+    except Exception as e:
+        print(f"[ERROR] Exception: {type(e).__name__}: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Error processing question: {str(e)}")
 
-    chain = get_conversational_chain()
-    response = chain.invoke({"input_documents": docs, "question": question})
-
-    # Insert conversation into the database
-    connection = get_db_connection()
-    cursor = connection.cursor()
-    cursor.execute(
-        "INSERT INTO conversations (pdf_id, question, answer) VALUES (?, ?, ?)",
-        (pdf_id, question, response["output_text"])
-    )
-    connection.commit()
-    cursor.close()
-    connection.close()
-
-    return {"answer": response["output_text"]}
 
 @router.get("/get_uploaded_pdfs/")
 async def get_uploaded_pdfs():
-    # Establish a new database connection for this request
-    connection = get_db_connection()
-    cursor = connection.cursor()
-
+    """Get list of all uploaded PDFs"""
     try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
         cursor.execute("SELECT id, filename, upload_date FROM documents")
         rows = cursor.fetchall()
+        cursor.close()
+        connection.close()
+        
         return {
             "pdfs": [
-                {"pdf_id": row["id"], "filename": row["filename"], "upload_date": row["upload_date"]}
+                {
+                    "pdf_id": row["id"], 
+                    "filename": row["filename"], 
+                    "upload_date": row["upload_date"]
+                }
                 for row in rows
             ]
         }
-    finally:
-        cursor.close()
-        connection.close()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching PDFs: {str(e)}")
 
-# @router.get("/get_conversation/")
-# async def get_conversation(pdf_id: str):
-#     if pdf_id not in conversations:
-#         raise HTTPException(status_code=404, detail="No conversation history found for this PDF.")
-    
-#     return {"conversation": conversations[pdf_id]}
 
 @router.get("/get_conversation/")
 async def get_conversation(pdf_id: str):
-    connection = get_db_connection()
-    cursor = connection.cursor()
-    
+    """Get conversation history for a specific PDF"""
     try:
-        cursor.execute("SELECT question, answer, timestamp FROM conversations WHERE pdf_id = ? ORDER BY timestamp", (pdf_id,))
-        rows = cursor.fetchall()
-        conversation = [{"question": row["question"], "answer": row["answer"], "timestamp": row["timestamp"]} for row in rows]
-        return {"conversation": conversation}
-    finally:
-        cursor.close()
-        connection.close()
+        conversations = fetch_conversations(pdf_id)
+        return {"conversation": conversations}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching conversation: {str(e)}")
