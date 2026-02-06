@@ -98,7 +98,7 @@ vector_stores = {}
 def init_dummy_data():
     """Initialize vector stores with dummy documents"""
     embeddings = GoogleGenerativeAIEmbeddings(
-        model="models/text-embedding-004",
+        model="models/gemini-embedding-001",
         google_api_key=GOOGLE_API_KEY
     )
     
@@ -129,11 +129,15 @@ class QuestionRequest(BaseModel):
 
 @router.get("/get_documents/")
 async def get_documents():
-    """Get list of available sample documents"""
+    """Get list of available sample documents with content"""
     return {
         "documents": [
-            {"id": doc_id, "title": data["title"]}
-            for doc_id, data in vector_stores.items()
+            {
+                "id": doc_id, 
+                "title": SAMPLE_DOCUMENTS[doc_id]["title"],
+                "content": SAMPLE_DOCUMENTS[doc_id]["content"].strip()
+            }
+            for doc_id in SAMPLE_DOCUMENTS.keys()
         ]
     }
 
