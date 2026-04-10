@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
-import { Send, Menu, FileText, UploadCloud, Cpu, AlertCircle, CheckCircle2, LogOut, PlusCircle, ArrowLeft, Moon, Sun, Search, Zap, Shield, ArrowRight } from 'lucide-react';
+import { Send, Menu, FileText, UploadCloud, AlertCircle, CheckCircle2, LogOut, PlusCircle, ArrowLeft, Moon, Sun } from 'lucide-react';
 import './App.css';
 
 // Interceptors or defaults for token
@@ -115,6 +115,7 @@ const App = () => {
     if (isAuthenticated) {
       fetchPdfs();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
   useEffect(() => {
