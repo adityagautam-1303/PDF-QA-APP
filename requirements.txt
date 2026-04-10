@@ -12,3 +12,9 @@ langchain_community
 langchain_text_splitters
 python-multipart
 psycopg2-binary
+passlib[bcrypt]
+bcrypt
+PyJWT
+email-validator
+groq
+langchain-postgres
