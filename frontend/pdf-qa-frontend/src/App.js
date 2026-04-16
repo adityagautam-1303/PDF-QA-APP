@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
-import { Send, Menu, FileText, UploadCloud, AlertCircle, CheckCircle2, LogOut, PlusCircle, ArrowLeft, Moon, Sun } from 'lucide-react';
+import { Send, Menu, FileText, UploadCloud, AlertCircle, CheckCircle2, LogOut, PlusCircle, ArrowLeft } from 'lucide-react';
 import './App.css';
 
 // Interceptors or defaults for token
@@ -15,7 +15,7 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const App = () => {
   // Global & Theme State
-  const [theme, setTheme] = useState(localStorage.getItem('app_theme') || 'theme-light');
+  const [theme] = useState(localStorage.getItem('app_theme') || 'theme-light');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -42,12 +42,6 @@ const App = () => {
   const conversationEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  // ---------------- THEME LOGIC ----------------
-  const toggleTheme = () => {
-    const newTheme = theme === 'theme-light' ? 'theme-dark' : 'theme-light';
-    setTheme(newTheme);
-    localStorage.setItem('app_theme', newTheme);
-  };
 
   // ---------------- AUTHENTICATION LOGIC ----------------
   useEffect(() => {
