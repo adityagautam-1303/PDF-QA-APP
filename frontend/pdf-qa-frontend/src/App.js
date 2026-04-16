@@ -242,9 +242,6 @@ const App = () => {
                   <span className="text-2xl font-bold tracking-tighter text-[#1b1b1d]">DocAtelier</span>
                 </div>
                 <div className="flex items-center gap-6">
-                  <button onClick={toggleTheme} className="p-3 rounded-full hover:bg-surface-container transition-colors text-on-surface">
-                    {theme === 'theme-light' ? <Moon size={20} /> : <Sun size={20} />}
-                  </button>
                   <button onClick={() => setShowAuth(true)} className="bg-primary text-on-primary px-6 py-2.5 rounded-full font-semibold tracking-tight active:scale-95 transition-transform shadow-md hover:shadow-lg">
                     Login
                   </button>
@@ -442,11 +439,11 @@ const App = () => {
         <div className="pdf-list p-4 flex-1 overflow-y-auto">
           <div className="pdf-list-title flex justify-between items-center mb-6 px-2">
             <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-primary">Your Collection</span>
-            <button 
-               onClick={() => { setSelectedDoc(null); localStorage.removeItem('last_selected_pdf'); setAppError(null); }}
-               className="text-primary hover:text-primary-container transition-colors flex items-center gap-1.5 text-xs font-bold"
-               title="Upload new document">
-               <PlusCircle size={14} /> New
+            <button
+              onClick={() => { setSelectedDoc(null); localStorage.removeItem('last_selected_pdf'); setAppError(null); }}
+              className="text-primary hover:text-primary-container transition-colors flex items-center gap-1.5 text-xs font-bold"
+              title="Upload new document">
+              <PlusCircle size={14} /> New
             </button>
           </div>
           {pdfList.length === 0 ? (
@@ -456,11 +453,10 @@ const App = () => {
               {pdfList.map((doc) => (
                 <div
                   key={doc.pdf_id}
-                  className={`group flex items-center gap-3 p-3.5 rounded-2xl cursor-pointer transition-all ${
-                    doc.pdf_id === selectedDoc 
-                    ? 'bg-primary text-on-primary shadow-lg shadow-primary/20 scale-[1.02]' 
+                  className={`group flex items-center gap-3 p-3.5 rounded-2xl cursor-pointer transition-all ${doc.pdf_id === selectedDoc
+                    ? 'bg-primary text-on-primary shadow-lg shadow-primary/20 scale-[1.02]'
                     : 'hover:bg-surface-container text-on-surface-variant'
-                  }`}
+                    }`}
                   onClick={() => handleDocumentChange(doc.pdf_id)}
                 >
                   <FileText className={doc.pdf_id === selectedDoc ? 'text-on-primary' : 'text-primary/60'} size={18} />
@@ -471,10 +467,10 @@ const App = () => {
             </div>
           )}
         </div>
-        
+
         <div className="p-4 border-t border-outline-variant/10">
-          <button 
-            className="w-full flex items-center justify-center gap-2.5 p-3.5 rounded-2xl bg-surface-container-highest text-on-surface hover:bg-error/10 hover:text-error transition-all font-bold text-sm" 
+          <button
+            className="w-full flex items-center justify-center gap-2.5 p-3.5 rounded-2xl bg-surface-container-highest text-on-surface hover:bg-error/10 hover:text-error transition-all font-bold text-sm"
             onClick={handleLogout}
           >
             <LogOut size={16} /> Logout
@@ -494,27 +490,24 @@ const App = () => {
               <p className="text-[10px] uppercase tracking-widest text-primary font-bold mt-1">Semantic Precision active</p>
             </div>
           </div>
-          <button onClick={toggleTheme} className="p-2.5 rounded-full bg-surface-container text-on-surface hover:scale-110 transition-all shadow-sm">
-             {theme === 'theme-light' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
+
         </header>
 
         <div className="flex-1 overflow-hidden relative flex flex-col">
           {!selectedDoc ? (
             <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
-              <input 
-                type="file" 
-                accept=".pdf" 
-                className="hidden" 
+              <input
+                type="file"
+                accept=".pdf"
+                className="hidden"
                 ref={fileInputRef}
                 onChange={handleFileUpload}
               />
-              <div 
-                className={`w-full max-w-xl p-16 rounded-[3rem] border-4 border-dashed transition-all cursor-pointer flex flex-col items-center gap-6 ${
-                  isUploading 
-                  ? 'border-primary bg-primary/5 animate-pulse cursor-wait' 
+              <div
+                className={`w-full max-w-xl p-16 rounded-[3rem] border-4 border-dashed transition-all cursor-pointer flex flex-col items-center gap-6 ${isUploading
+                  ? 'border-primary bg-primary/5 animate-pulse cursor-wait'
                   : 'border-outline-variant/20 hover:border-primary/40 hover:bg-surface-container-low shadow-2xl hover:shadow-primary/5'
-                }`}
+                  }`}
                 onClick={() => fileInputRef.current?.click()}
               >
                 <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
@@ -545,7 +538,7 @@ const App = () => {
                     <p className="text-sm mt-2">What secrets shall we uncover today?</p>
                   </div>
                 )}
-                
+
                 {conversation.map((entry, index) => (
                   <div key={index} className="space-y-6">
                     {/* User Message */}
