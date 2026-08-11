@@ -1,4 +1,5 @@
 fastapi
+uvicorn
 pydantic
 google-generativeai
 python-dotenv
@@ -8,4 +9,12 @@ chromadb
 faiss-cpu
 langchain_google_genai
 langchain_community
+langchain_text_splitters
 python-multipart
+psycopg2-binary
+passlib[bcrypt]
+bcrypt
+PyJWT
+email-validator
+groq
+langchain-postgres

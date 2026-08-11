@@ -15,16 +15,109 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
+    <title>DocAtelier AI | The Digital Atelier</title>
+    
+    <!-- Stitch MCP "Digital Atelier Rose" Theme Configuration -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "secondary-fixed": "#e4e2e4",
+                "surface-container-highest": "#e5e1e4",
+                "secondary": "#5f5e60",
+                "surface-bright": "#fcf8fb",
+                "on-primary-fixed-variant": "#910034",
+                "on-primary": "#ffffff",
+                "on-tertiary-fixed-variant": "#005323",
+                "on-tertiary": "#ffffff",
+                "on-surface": "#1b1b1d",
+                "surface-dim": "#dcd9dc",
+                "tertiary": "#006b30",
+                "surface-container-low": "#f6f3f5",
+                "tertiary-container": "#00873e",
+                "surface-tint": "#b81749",
+                "secondary-fixed-dim": "#c8c6c8",
+                "on-primary-fixed": "#400012",
+                "secondary-container": "#e2dfe1",
+                "on-error": "#ffffff",
+                "surface": "#fcf8fb",
+                "inverse-primary": "#ffb2bc",
+                "surface-variant": "#e5e1e4",
+                "surface-container": "#f0edef",
+                "inverse-surface": "#303032",
+                "outline-variant": "#e1bec1",
+                "on-error-container": "#93000a",
+                "surface-container-high": "#eae7ea",
+                "primary-container": "#d7335d",
+                "background": "#fcf8fb",
+                "primary-fixed": "#ffd9dd",
+                "on-secondary-container": "#636264",
+                "error": "#ba1a1a",
+                "primary-fixed-dim": "#ffb2bc",
+                "on-secondary-fixed-variant": "#474649",
+                "on-primary-container": "#fffbff",
+                "on-secondary-fixed": "#1b1b1d",
+                "error-container": "#ffdad6",
+                "tertiary-fixed-dim": "#60df82",
+                "on-tertiary-fixed": "#00210a",
+                "on-tertiary-container": "#f7fff3",
+                "on-background": "#1b1b1d",
+                "on-secondary": "#ffffff",
+                "primary": "#b41446",
+                "surface-container-lowest": "#ffffff",
+                "on-surface-variant": "#594043",
+                "tertiary-fixed": "#7efc9b",
+                "outline": "#8d7073",
+                "inverse-on-surface": "#f3f0f2"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Manrope"],
+                      "body": ["Manrope"],
+                      "label": ["Manrope"]
+              }
+            },
+          }
+        }
+    </script>
+    <style>
+        body { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .tonal-layering {
+            background-image: radial-gradient(at 0% 0%, rgba(70, 83, 195, 0.05) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(119, 132, 247, 0.08) 0px, transparent 50%);
+        }
+        .mesh-bg {
+            background-color: #fcf8fb;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(215, 51, 93, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(180, 20, 70, 0.03) 0px, transparent 50%);
+        }
+        .ethereal-blur {
+            filter: blur(120px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+        }
+        .glass-surface {
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+        }
+    </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
